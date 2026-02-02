@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>第十一课，现在几点</title>
+    <title>第十一课互动教学应用</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
@@ -26,6 +26,10 @@
             background: #d1fae5;
             border-radius: 4px;
         }
+        .active-tab { background: white; color: #047857; border-top: 4px solid #059669; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .animate-spin-custom { animation: spin 1s linear infinite; }
+        .lang-sub { font-size: 0.65rem; line-height: 1rem; color: #78716c; font-weight: 500; }
     </style>
 </head>
 <body class="bg-stone-50 min-h-screen">
@@ -40,7 +44,7 @@
 
             <!-- Navigation -->
             <div class="flex bg-emerald-50 border-b border-emerald-100 overflow-x-auto scrollbar-hide shrink-0 touch-pan-x" id="nav">
-                <button onclick="switchTab('clock')" class="tab-btn flex-1 min-w-[75px] py-3 flex flex-col items-center gap-1 font-bold text-emerald-700 bg-white border-t-4 border-emerald-600 shadow-sm" data-tab="clock">
+                <button onclick="switchTab('clock')" class="tab-btn flex-1 min-w-[75px] py-3 flex flex-col items-center gap-1 font-bold text-emerald-400 active-tab" data-tab="clock">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <span class="text-[9px] uppercase tracking-wider">Soat</span>
                 </button>
@@ -62,54 +66,66 @@
                 </button>
             </div>
 
-            <div id="error-box" class="hidden m-3 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-medium"></div>
+            <div id="error-box" class="hidden m-3 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-[10px] font-medium animate-pulse"></div>
 
             <!-- Content Area -->
             <div class="flex-1 overflow-y-auto p-5 md:p-8" id="content">
                 
                 <!-- Section: Clock -->
                 <div id="section-clock" class="tab-content flex flex-col items-center animate-in fade-in duration-500">
-                    <div class="relative mb-8 group cursor-pointer" onclick="handlePlayAudio('clock-text')">
+                    <div class="relative mb-8 group cursor-pointer" onclick="handlePlayAudio('clock-text', this)">
                         <svg width="200" height="200" class="md:w-[240px] md:h-[240px] drop-shadow-2xl" viewBox="0 0 100 100">
-                            <circle cx="50" cy="50" r="48" fill="white" stroke="#059669" strokeWidth="2.5" />
+                            <circle cx="50" cy="50" r="48" fill="white" stroke="#059669" stroke-width="2.5" />
                             <g id="clock-markers"></g>
                             <line id="hour-hand" x1="50" y1="50" x2="50" y2="28" stroke="#064e3b" stroke-width="4" stroke-linecap="round" />
                             <line id="minute-hand" x1="50" y1="50" x2="50" y2="15" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
                             <circle cx="50" cy="50" r="3" fill="#059669" />
                         </svg>
-                        <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white p-3 rounded-full shadow-lg" id="audio-icon-clock">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 bg-emerald-600 text-white p-3 rounded-full shadow-lg audio-btn-icon">
+                            <svg class="icon-play" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <svg class="icon-loading hidden animate-spin-custom" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
                         </div>
                     </div>
-                    <div class="w-full max-w-sm space-y-6 bg-emerald-50/50 p-5 rounded-3xl border border-emerald-100 shadow-inner mb-6">
-                        <div>
-                            <div class="flex justify-between mb-2 px-1">
-                                <span class="text-[10px] font-black text-emerald-800 uppercase tracking-widest">Soat (H)</span>
-                                <span class="text-emerald-700 font-black" id="hour-val">10</span>
-                            </div>
-                            <input type="range" id="hour-slider" min="1" max="12" value="10" class="w-full h-4">
-                        </div>
-                        <div>
-                            <div class="flex justify-between mb-2 px-1">
-                                <span class="text-[10px] font-black text-emerald-800 uppercase tracking-widest">Daqiqa (M)</span>
-                                <span class="text-emerald-700 font-black" id="min-val">10</span>
-                            </div>
-                            <input type="range" id="min-slider" min="0" max="59" value="10" class="w-full h-4">
-                        </div>
-                    </div>
-                    <div class="text-center">
+                    <div class="w-full max-w-sm space-y-6 bg-emerald-50/50 p-5 rounded-3xl border border-emerald-100 shadow-inner mb-6 text-center">
                         <div class="text-3xl font-black text-emerald-900 tracking-tight" id="chinese-time">十点十分</div>
-                        <div class="text-base text-stone-500 italic" id="uzbek-time">Soat 10dan 10 daqiqa o'tdi</div>
-                        <div id="notice-liang" class="hidden bg-amber-100 text-amber-800 text-[10px] px-3 py-1 rounded-full mt-4 font-bold border border-amber-200">⚠️ Muhim: "两点" (liǎng diǎn) deb aytiladi!</div>
+                        <div class="mt-2 space-y-1">
+                            <div class="text-base text-stone-700 font-bold" id="uz-clock-label">Soat 10dan 10 daqiqa o'tdi</div>
+                            <div class="lang-sub" id="en-clock-label">It is 10:10</div>
+                            <div class="lang-sub" id="ru-clock-label">Сейчас десять часов десять минут</div>
+                        </div>
+                        <div id="notice-liang" class="hidden bg-amber-100 text-amber-800 text-[10px] px-3 py-1 rounded-full mt-4 font-bold border border-amber-200 uppercase tracking-tighter">
+                            ⚠️ Muhim: "两点" (liǎng diǎn) deb aytiladi!
+                        </div>
+                        <div class="h-px bg-emerald-100 my-4"></div>
+                        <div class="space-y-4 text-left">
+                            <div>
+                                <div class="flex justify-between mb-2 px-1 items-baseline">
+                                    <span class="text-[10px] font-black text-emerald-800 uppercase tracking-widest">Soat | Hour | Час</span>
+                                    <span class="text-emerald-700 font-black" id="hour-val">10</span>
+                                </div>
+                                <input type="range" id="hour-slider" min="1" max="12" value="10" class="w-full h-4">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-2 px-1 items-baseline">
+                                    <span class="text-[10px] font-black text-emerald-800 uppercase tracking-widest">Daqiqa | Min | Мин</span>
+                                    <span class="text-emerald-700 font-black" id="min-val">10</span>
+                                </div>
+                                <input type="range" id="min-slider" min="0" max="59" value="10" class="w-full h-4">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Section: Timeline -->
                 <div id="section-timeline" class="tab-content hidden space-y-8 animate-in fade-in duration-500">
-                    <h3 class="text-lg font-bold text-emerald-800 flex items-center gap-2 border-b border-emerald-100 pb-2">Kun davomidagi vaqtlar</h3>
-                    <div class="grid grid-cols-2 gap-3" id="timeline-grid"></div>
-                    <h3 class="text-lg font-bold text-emerald-800 flex items-center gap-2 border-b border-emerald-100 pb-2 mt-6">Kunlar munosabati</h3>
-                    <div class="flex flex-col gap-3" id="day-grid"></div>
+                    <div>
+                        <h3 class="text-lg font-bold text-emerald-800 border-b border-emerald-100 pb-2">Kun davomidagi vaqtlar | Periods | Времена дня</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-4" id="timeline-grid"></div>
+                    </div>
+                    <div class="mt-8">
+                        <h3 class="text-lg font-bold text-emerald-800 border-b border-emerald-100 pb-2">Kunlar munosabati | Days | Отношения дней</h3>
+                        <div class="flex flex-col gap-3 mt-4" id="day-grid"></div>
+                    </div>
                 </div>
 
                 <!-- Section: Vocab -->
@@ -118,13 +134,22 @@
                 <!-- Section: Patterns -->
                 <div id="section-patterns" class="tab-content hidden space-y-6 animate-in fade-in duration-500 pb-10">
                     <div class="bg-emerald-50/50 rounded-2xl p-5 border border-emerald-100 shadow-inner text-center">
-                        <div class="text-emerald-800 font-bold text-sm mb-3 uppercase">Gap strukturasi</div>
-                        <div class="flex flex-wrap justify-center gap-2 font-bold text-xs">
-                            <span class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg">Ega</span>
-                            <span class="text-stone-400">+</span>
-                            <span class="px-3 py-1.5 bg-amber-500 text-white rounded-lg">Vaqt</span>
-                            <span class="text-stone-400">+</span>
-                            <span class="px-3 py-1.5 bg-blue-500 text-white rounded-lg">Fe'l</span>
+                        <div class="text-emerald-800 font-bold text-sm mb-3 uppercase tracking-widest">Gap strukturasi | Grammar | Грамматика</div>
+                        <div class="flex flex-wrap justify-center gap-2 font-bold text-[10px] md:text-xs">
+                            <div class="flex flex-col items-center bg-emerald-600 text-white rounded-lg shadow-sm px-2 py-1">
+                                <span>Ega (Subyekt)</span>
+                                <span class="text-[8px] font-normal opacity-80">Subject | Подлежащее</span>
+                            </div>
+                            <span class="text-stone-400 self-center">+</span>
+                            <div class="flex flex-col items-center bg-amber-500 text-white rounded-lg shadow-sm px-2 py-1">
+                                <span>Vaqt (Hol)</span>
+                                <span class="text-[8px] font-normal opacity-80">Time | Время</span>
+                            </div>
+                            <span class="text-stone-400 self-center">+</span>
+                            <div class="flex flex-col items-center bg-blue-500 text-white rounded-lg shadow-sm px-2 py-1">
+                                <span>Fe'l (Harakat)</span>
+                                <span class="text-[8px] font-normal opacity-80">Verb | Глагол</span>
+                            </div>
                         </div>
                     </div>
                     <div id="patterns-list" class="space-y-4"></div>
@@ -133,7 +158,7 @@
                 <!-- Section: Quiz -->
                 <div id="section-quiz" class="tab-content hidden flex flex-col items-center animate-in zoom-in duration-300 py-4">
                     <div class="w-full text-center">
-                        <span class="bg-emerald-100 text-emerald-700 px-4 py-1 rounded-full text-[10px] font-black uppercase" id="quiz-count">Savol 1 / 5</span>
+                        <span class="bg-emerald-100 text-emerald-700 px-4 py-1 rounded-full text-[10px] font-black uppercase" id="quiz-count">Savol 1 / 8</span>
                         <div id="quiz-question" class="text-2xl font-bold my-6 text-stone-800 bg-stone-50 p-6 rounded-3xl border-2 border-emerald-100 shadow-inner">2:00</div>
                     </div>
                     <div class="grid grid-cols-1 w-full max-w-sm gap-3" id="quiz-options"></div>
@@ -144,118 +169,174 @@
 
             <!-- Footer -->
             <div class="bg-emerald-50/50 p-5 border-t border-emerald-100 text-center shrink-0">
-                <div class="text-[10px] text-emerald-800 font-bold uppercase tracking-[0.2em]">HSK 1 - Lesson 11</div>
+                <div class="text-[10px] text-emerald-800 font-bold uppercase tracking-[0.2em]">HSK 1 - Lesson 11 | Dilfuza Kāng lǎo shī</div>
             </div>
         </div>
     </div>
 
     <script>
         const apiKey = "";
-        let isPlaying = false;
+        let isPlayingGlobal = false;
 
-        // Data
+        // Multilingual Data
         const vocab = [
-            { cn: "现在", py: "xiànzài", uz: "hozir" },
-            { cn: "点", py: "diǎn", uz: "soat" },
-            { cn: "分", py: "fēn", uz: "daqiqa" },
-            { cn: "什么时候", py: "shénme shíhou", uz: "qachon" },
-            { cn: "回", py: "huí", uz: "qaytmoq" },
-            { cn: "电影", py: "diànyǐng", uz: "kino" },
-            { cn: "前", py: "qián", uz: "oldin / avval" }
+            { cn: "现在", py: "xiànzài", uz: "hozir", en: "now", ru: "сейчас" },
+            { cn: "点", py: "diǎn", uz: "soat", en: "o'clock", ru: "час" },
+            { cn: "分", py: "fēn", uz: "daqiqa", en: "minute", ru: "минута" },
+            { cn: "什么时候", py: "shénme shíhou", uz: "qachon", en: "when", ru: "когда" },
+            { cn: "回", py: "huí", uz: "qaytmoq", en: "to return", ru: "возвращаться" },
+            { cn: "电影", py: "diànyǐng", uz: "kino", en: "movie", ru: "кино" },
+            { cn: "前", py: "qián", uz: "oldin / avval", en: "before / ago", ru: "до / назад" },
+            { cn: "吃饭", py: "chī fàn", uz: "ovqatlanmoq", en: "to eat meal", ru: "кушать" }
         ];
 
         const timePeriods = [
-            { cn: "早上", py: "zǎoshang", uz: "erta tong", range: "5:00-8:00", bg: "bg-amber-50" },
-            { cn: "上午", py: "shàngwǔ", uz: "tushgacha", range: "8:00-12:00", bg: "bg-yellow-50" },
-            { cn: "中午", py: "zhōngwǔ", uz: "tush payti", range: "12:00-13:00", bg: "bg-orange-50" },
-            { cn: "下午", py: "xiàwǔ", uz: "tushdan keyin", range: "13:00-18:00", bg: "bg-orange-100" },
-            { cn: "晚上", py: "wǎnshang", uz: "oqshom", range: "18:00-24:00", bg: "bg-indigo-50" }
+            { cn: "早上", py: "zǎoshang", uz: "erta tong", en: "early morning", ru: "раннее утро", range: "5:00-8:00", bg: "bg-amber-50" },
+            { cn: "上午", py: "shàngwǔ", uz: "tushgacha", en: "morning", ru: "утро", range: "8:00-12:00", bg: "bg-yellow-50" },
+            { cn: "中午", py: "zhōngwǔ", uz: "tush payti", en: "noon", ru: "полдень", range: "12:00-13:00", bg: "bg-orange-50" },
+            { cn: "下午", py: "xiàwǔ", uz: "tushdan keyin", en: "afternoon", ru: "днем", range: "13:00-18:00", bg: "bg-orange-100" },
+            { cn: "晚上", py: "wǎnshang", uz: "oqshom", en: "evening", ru: "вечер", range: "18:00-24:00", bg: "bg-indigo-50" }
         ];
 
         const dayRelations = [
-            { cn: "昨天", py: "zuótiān", uz: "kecha" },
-            { cn: "今天", py: "jīntiān", uz: "bugun", active: true },
-            { cn: "明天", py: "míngtiān", uz: "ertaga" }
+            { cn: "昨天", py: "zuótiān", uz: "kecha", en: "yesterday", ru: "вчера" },
+            { cn: "今天", py: "jīntiān", uz: "bugun", en: "today", ru: "сегодня", active: true },
+            { cn: "明天", py: "míngtiān", uz: "ertaga", en: "tomorrow", ru: "завтра" }
         ];
 
         const sentencePatterns = [
-            { cn: "爸爸什么时候回家？", py: "Bàba shénme shíhou huí jiā?", uz: "Dadam qachon uyga keladi?", structure: "[Ega] + Qachon + [Fe'l]?" },
-            { cn: "下午五点回家。", py: "Xiàwǔ wǔ diǎn huí jiā.", uz: "Tushdan keyin soat beshda.", structure: "[Vaqt] + [Fe'l]" },
-            { cn: "八点前回家。", py: "Bā diǎn qián huí jiā.", uz: "Soat sakkizdan oldin.", structure: "[Vaqt nuqtasi] + 前" }
+            { 
+                cn: "爸爸什么时候回家？", 
+                py: "Bàba shénme shíhou huí jiā?", 
+                uz: "Dadam qachon uyga qaytadi?", 
+                en: "When will dad come home?", 
+                ru: "Когда папа вернется домой?", 
+                structure: "[Ega] + Qachon + [Fe'l]?" 
+            },
+            { 
+                cn: "下午五点回家。", 
+                py: "Xiàwǔ wǔ diǎn huí jiā.", 
+                uz: "Tushdan keyin soat beshda uyga keladi.", 
+                en: "Comes home at 5 PM.", 
+                ru: "Вернется в 5 часов вечера.", 
+                structure: "[Vaqt] + [Fe'l]" 
+            },
+            { 
+                cn: "我星期一去北京。", 
+                py: "Wǒ xīngqīyī qù Běijīng.", 
+                uz: "Men dushanba kuni Pekinga ketaman.", 
+                en: "I go to Beijing on Monday.", 
+                ru: "Я еду в Пекин в понедельник.", 
+                structure: "[Ega] + [Vaqt] + [Fe'l]" 
+            },
+            { 
+                cn: "八点前能回家吗？", 
+                py: "Bā diǎn qián néng huí jiā ma?", 
+                uz: "Soat sakkizdan oldin uyga qayta olasanmi?", 
+                en: "Can you return before 8 o'clock?", 
+                ru: "Ты можешь вернуться до 8 часов?", 
+                structure: "[Vaqt nuqtasi] + Oldin + [Fe'l]?" 
+            }
         ];
 
         const quizQuestions = [
             { q: "2:00", options: ["二点", "两点", "两分"], correct: 1 },
-            { q: "____ 前能回家吗？", options: ["星期五", "中午", "什么"], correct: 0 },
+            { q: "____ 前能回家吗？ (Jumadan oldin)", options: ["星期五", "昨天", "什么时候"], correct: 0 },
             { q: "Bugun (Present day)", options: ["昨天", "今天", "明天"], correct: 1 },
-            { q: "10:10", options: ["十点十分", "十点一分", "一点十分"], correct: 0 }
+            { q: "10:10", options: ["十点十分", "十点一分", "一点十分"], correct: 0 },
+            { q: "Qachon (When | Когда)", options: ["什么时候", "什么人", "什么意思"], correct: 0 },
+            { q: "Uch kun oldin (3 days ago | 3 дня назад)", options: ["三天前", "三天点", "三天后"], correct: 0 },
+            { q: "12:00 da ovqatlanaman", options: ["十二点吃饭", "十一点吃饭", "十二点电影"], correct: 0 },
+            { q: "Oqshom (Evening | Вечер)", options: ["早上", "晚上", "中午"], correct: 1 }
         ];
 
         let quizIdx = 0;
 
-        // TTS Audio Logic
-        async function handlePlayAudio(textId) {
-            let text = "";
-            if(textId === 'clock-text') {
-                text = document.getElementById('chinese-time').innerText;
-            } else {
-                text = textId;
-            }
-
-            if(isPlaying) return;
-            isPlaying = true;
-            
+        // Exponential backoff fetch for TTS
+        async function fetchAudioWithRetry(text, retries = 5, backoff = 1000) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`, {
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{ parts: [{ text: `Please read clearly: ${text}` }] }],
+                        contents: [{ parts: [{ text: `Speak clearly in Chinese: ${text}` }] }],
                         generationConfig: {
                             responseModalities: ["AUDIO"],
                             speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Aoede" } } }
                         }
                     })
                 });
-                const result = await response.json();
-                const pcmData = result.candidates[0].content.parts[0].inlineData.data;
-                const sampleRate = 24000;
+                if (!response.ok) throw new Error("Retry");
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(r => setTimeout(r, backoff));
+                    return fetchAudioWithRetry(text, retries - 1, backoff * 2);
+                }
+                throw error;
+            }
+        }
+
+        async function handlePlayAudio(textToSpeak, element) {
+            let actualText = (textToSpeak === 'clock-text') ? document.getElementById('chinese-time').innerText : textToSpeak;
+            if(isPlayingGlobal) return;
+            isPlayingGlobal = true;
+
+            const playIcon = element?.querySelector('.icon-play');
+            const loadingIcon = element?.querySelector('.icon-loading');
+            if(playIcon) playIcon.classList.add('hidden');
+            if(loadingIcon) loadingIcon.classList.remove('hidden');
+            
+            try {
+                const result = await fetchAudioWithRetry(actualText);
+                const part = result.candidates?.[0]?.content?.parts?.[0];
+                if (!part?.inlineData) throw new Error("No data");
+
+                const pcmData = part.inlineData.data;
+                const sampleRate = parseInt(part.inlineData.mimeType.split('rate=')[1]) || 24000;
                 
                 const blob = pcmToWav(pcmData, sampleRate);
                 const audio = new Audio(URL.createObjectURL(blob));
-                audio.onended = () => { isPlaying = false; };
-                audio.play();
+                
+                audio.onended = () => { 
+                    isPlayingGlobal = false;
+                    if(playIcon) playIcon.classList.remove('hidden');
+                    if(loadingIcon) loadingIcon.classList.add('hidden');
+                };
+                await audio.play();
             } catch (e) {
-                isPlaying = false;
-                showError("Audio xatosi!");
+                isPlayingGlobal = false;
+                if(playIcon) playIcon.classList.remove('hidden');
+                if(loadingIcon) loadingIcon.classList.add('hidden');
+                showError("Ovoz xizmatida muammo! / Audio service error!");
             }
         }
 
         function pcmToWav(base64Pcm, sampleRate) {
-            const binaryString = atob(base64Pcm);
-            const pcmLen = binaryString.length;
-            const buffer = new ArrayBuffer(44 + pcmLen);
+            const bin = atob(base64Pcm);
+            const len = bin.length;
+            const buffer = new ArrayBuffer(44 + len);
             const view = new DataView(buffer);
-            const writeString = (offset, string) => { for (let i = 0; i < string.length; i++) view.setUint8(offset + i, string.charCodeAt(i)); };
-            writeString(0, 'RIFF'); view.setUint32(4, 36 + pcmLen, true); writeString(8, 'WAVE'); writeString(12, 'fmt ');
+            const str = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+            str(0, 'RIFF'); view.setUint32(4, 36 + len, true); str(8, 'WAVE'); str(12, 'fmt ');
             view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
             view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true);
-            view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeString(36, 'data'); view.setUint32(40, pcmLen, true);
-            for (let i = 0; i < pcmLen; i += 2) { if (i + 1 < pcmLen) { view.setUint8(44 + i, binaryString.charCodeAt(i + 1)); view.setUint8(44 + i + 1, binaryString.charCodeAt(i)); } }
+            view.setUint16(32, 2, true); view.setUint16(34, 16, true); str(36, 'data'); view.setUint32(40, len, true);
+            for (let i = 0; i < len; i += 2) { 
+                if (i + 1 < len) { 
+                    const b1 = bin.charCodeAt(i); const b2 = bin.charCodeAt(i + 1);
+                    view.setUint8(44 + i, b2); view.setUint8(44 + i + 1, b1); 
+                } 
+            }
             return new Blob([buffer], { type: 'audio/wav' });
         }
 
-        // Utils
         function switchTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.getElementById('section-' + tabId).classList.remove('hidden');
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-emerald-700', 'border-t-4', 'border-emerald-600', 'shadow-sm');
-                btn.classList.add('text-emerald-400');
-            });
-            const activeBtn = document.querySelector(`[data-tab="${tabId}"]`);
-            activeBtn.classList.add('bg-white', 'text-emerald-700', 'border-t-4', 'border-emerald-600', 'shadow-sm');
-            activeBtn.classList.remove('text-emerald-400');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active-tab'));
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active-tab');
         }
 
         function numToCn(n) {
@@ -270,82 +351,96 @@
             const m = parseInt(document.getElementById('min-slider').value);
             document.getElementById('hour-val').innerText = h;
             document.getElementById('min-val').innerText = m;
-            
-            const hAngle = (h % 12) * 30 + m * 0.5;
-            const mAngle = m * 6;
+            const hAngle = (h % 12) * 30 + m * 0.5; const mAngle = m * 6;
             document.getElementById('hour-hand').setAttribute('transform', `rotate(${hAngle} 50 50)`);
             document.getElementById('minute-hand').setAttribute('transform', `rotate(${mAngle} 50 50)`);
-
             let hStr = h === 2 ? "两" : numToCn(h);
             let mStr = m === 0 ? "" : (m < 10 ? "零" + numToCn(m) : numToCn(m)) + "分";
             document.getElementById('chinese-time').innerText = hStr + "点" + mStr;
-            document.getElementById('uzbek-time').innerText = `Soat ${h}dan ${m} daqiqa o'tdi`;
+            
+            // Multi-lang clock labels
+            document.getElementById('uz-clock-label').innerText = `Soat ${h}dan ${m} daqiqa o'tdi`;
+            document.getElementById('en-clock-label').innerText = `It is ${h}:${m < 10 ? '0'+m : m}`;
+            document.getElementById('ru-clock-label').innerText = `Сейчас ${h} часов ${m} минут`;
+            
             document.getElementById('notice-liang').classList.toggle('hidden', h !== 2);
         }
 
         function renderVocab() {
-            const container = document.getElementById('section-vocab');
-            vocab.forEach((v, i) => {
-                const card = document.createElement('div');
-                card.className = "flex items-center p-4 bg-white rounded-2xl border border-stone-100 shadow-sm";
-                card.innerHTML = `
-                    <div class="bg-emerald-600 text-white w-10 h-10 flex items-center justify-center rounded-xl font-bold mr-4 shrink-0">${v.cn}</div>
-                    <div class="flex-1">
-                        <div class="text-[10px] text-emerald-500 font-black uppercase">${v.py}</div>
-                        <div class="text-base font-bold text-stone-800">${v.uz}</div>
+            const cont = document.getElementById('section-vocab');
+            vocab.forEach(v => {
+                const el = document.createElement('div');
+                el.className = "flex items-center p-4 bg-white rounded-2xl border border-stone-100 shadow-sm";
+                el.innerHTML = `<div class="bg-emerald-600 text-white w-10 h-10 flex items-center justify-center rounded-xl font-bold mr-4 shrink-0 shadow-sm">${v.cn}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[10px] text-emerald-500 font-black uppercase truncate">${v.py}</div>
+                        <div class="text-base font-bold text-stone-800 leading-tight">${v.uz}</div>
+                        <div class="lang-sub">En: ${v.en} | Ru: ${v.ru}</div>
                     </div>
-                    <button onclick="handlePlayAudio('${v.cn}')" class="p-2 text-stone-300 hover:text-emerald-600"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-                `;
-                container.appendChild(card);
+                    <button onclick="handlePlayAudio('${v.cn}', this)" class="p-2 text-stone-300 hover:text-emerald-600 transition-colors relative shrink-0">
+                        <svg class="icon-play" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        <svg class="icon-loading hidden animate-spin-custom text-emerald-600" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+                    </button>`;
+                cont.appendChild(el);
             });
         }
 
         function renderTimeline() {
             const grid = document.getElementById('timeline-grid');
-            timePeriods.forEach((tp, i) => {
+            timePeriods.forEach(tp => {
                 const el = document.createElement('div');
-                el.className = `p-4 rounded-2xl border border-white shadow-sm text-center cursor-pointer ${tp.bg}`;
-                el.onclick = () => handlePlayAudio(tp.cn);
+                el.className = `p-4 rounded-2xl border border-white shadow-sm flex flex-col gap-1 transition-transform active:scale-95 cursor-pointer ${tp.bg}`;
+                el.onclick = function() { handlePlayAudio(tp.cn, this); };
                 el.innerHTML = `
-                    <div class="text-base font-black text-stone-800">${tp.cn}</div>
-                    <div class="text-[9px] text-emerald-600 font-bold uppercase">${tp.py}</div>
-                    <div class="text-[9px] text-stone-400 font-black px-2 py-0.5 bg-white/50 rounded-full mt-1">${tp.range}</div>
-                `;
+                    <div class="flex justify-between items-start">
+                        <div class="text-base font-black text-stone-800">${tp.cn}</div>
+                        <div class="relative">
+                            <svg class="icon-play text-emerald-400" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <svg class="icon-loading hidden animate-spin-custom text-emerald-600" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+                        </div>
+                    </div>
+                    <div class="text-[9px] text-emerald-600 font-bold uppercase">${tp.py} | ${tp.range}</div>
+                    <div class="text-xs font-bold text-stone-700">${tp.uz}</div>
+                    <div class="lang-sub">En: ${tp.en} | Ru: ${tp.ru}</div>`;
                 grid.appendChild(el);
             });
             const days = document.getElementById('day-grid');
             dayRelations.forEach(dr => {
                 const el = document.createElement('div');
-                el.className = `p-4 rounded-2xl border flex items-center justify-between cursor-pointer ${dr.active ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg' : 'bg-white border-stone-100 text-stone-800'}`;
-                el.onclick = () => handlePlayAudio(dr.cn);
-                el.innerHTML = `
-                    <div>
-                        <div class="text-lg font-black">${dr.cn}</div>
-                        <div class="text-[10px] font-bold uppercase">${dr.py} / ${dr.uz}</div>
+                el.className = `p-4 rounded-2xl border flex items-center justify-between cursor-pointer transition-all ${dr.active ? 'bg-emerald-600 border-emerald-600 text-white shadow-lg' : 'bg-white border-stone-100 text-stone-800'}`;
+                el.onclick = function() { handlePlayAudio(dr.cn, this); };
+                el.innerHTML = `<div>
+                        <div class="text-lg font-black leading-tight">${dr.cn}</div>
+                        <div class="text-[10px] font-bold uppercase opacity-80">${dr.py} / ${dr.uz}</div>
+                        <div class="text-[8px] opacity-70">En: ${dr.en} | Ru: ${dr.ru}</div>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${dr.active ? 'text-white' : 'text-stone-300'}"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                `;
+                    <div class="relative">
+                        <svg class="icon-play ${dr.active ? 'text-white' : 'text-stone-300'}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                        <svg class="icon-loading hidden animate-spin-custom ${dr.active ? 'text-white' : 'text-emerald-600'}" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+                    </div>`;
                 days.appendChild(el);
             });
         }
 
         function renderPatterns() {
-            const container = document.getElementById('patterns-list');
-            sentencePatterns.forEach((s, i) => {
+            const cont = document.getElementById('patterns-list');
+            sentencePatterns.forEach(s => {
                 const el = document.createElement('div');
-                el.className = "p-5 bg-white rounded-2xl border border-stone-100 shadow-sm flex flex-col gap-3";
-                el.innerHTML = `
-                    <div class="flex items-start gap-4">
-                        <button onclick="handlePlayAudio('${s.cn}')" class="p-2 bg-emerald-50 rounded-full text-emerald-600 shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+                el.className = "p-5 bg-white rounded-2xl border border-stone-100 shadow-sm flex flex-col gap-3 transition-colors active:border-emerald-200";
+                el.innerHTML = `<div class="flex items-start gap-4">
+                        <button onclick="handlePlayAudio('${s.cn}', this)" class="p-2.5 bg-emerald-50 rounded-full text-emerald-600 shadow-sm shrink-0 active:scale-90 transition-transform relative">
+                            <svg class="icon-play" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <svg class="icon-loading hidden animate-spin-custom text-emerald-600" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg>
+                        </button>
                         <div>
-                            <div class="text-xl font-black text-stone-900 mb-1">${s.cn}</div>
-                            <div class="text-xs text-emerald-600 font-bold mb-2">${s.py}</div>
-                            <div class="text-sm text-stone-500 italic border-l-2 border-emerald-100 pl-3">${s.uz}</div>
+                            <div class="text-xl font-black text-stone-900 mb-1 leading-tight">${s.cn}</div>
+                            <div class="text-xs text-emerald-600 font-bold mb-1">${s.py}</div>
+                            <div class="text-sm text-stone-500 font-bold italic border-l-2 border-emerald-100 pl-3 leading-tight mb-1">${s.uz}</div>
+                            <div class="lang-sub ml-3">En: ${s.en}</div>
+                            <div class="lang-sub ml-3">Ru: ${s.ru}</div>
                         </div>
-                    </div>
-                    <div class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full w-fit">Struktura: ${s.structure}</div>
-                `;
-                container.appendChild(el);
+                    </div><div class="flex items-center gap-2 mt-1"><span class="text-[8px] font-black bg-stone-100 text-stone-400 px-1.5 py-0.5 rounded uppercase tracking-tighter">Grammatika</span><div class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full w-fit border border-emerald-100 shadow-sm">${s.structure}</div></div>`;
+                cont.appendChild(el);
             });
         }
 
@@ -357,14 +452,14 @@
             optCont.innerHTML = "";
             q.options.forEach((opt, i) => {
                 const btn = document.createElement('button');
-                btn.className = "p-5 text-left bg-white border-2 border-stone-100 rounded-2xl font-bold text-stone-800 shadow-sm active:bg-emerald-50 transition-all text-lg";
+                btn.className = "p-5 text-left bg-white border-2 border-stone-100 rounded-2xl font-bold text-stone-800 shadow-sm active:bg-emerald-50 active:scale-95 transition-all text-lg";
                 btn.innerText = opt;
                 btn.onclick = () => {
                     if(i === q.correct) {
-                        showFeedback("Correct! Barakalla!", true);
+                        showFeedback("Barakalla! To'g'ri! / Correct! / Правильно!", true);
                         setTimeout(() => { quizIdx = (quizIdx + 1) % quizQuestions.length; loadQuiz(); }, 1500);
                     } else {
-                        showFeedback("Try again! Yana urinib ko'ring.", false);
+                        showFeedback("Xato! Qaytadan urinib ko'ring. / Try again! / Еще раз.", false);
                     }
                 };
                 optCont.appendChild(btn);
@@ -372,36 +467,27 @@
         }
 
         function showFeedback(text, isCorrect) {
-            const fb = document.getElementById('quiz-feedback');
-            fb.innerText = text;
+            const fb = document.getElementById('quiz-feedback'); fb.innerText = text;
             fb.className = `mt-10 p-5 rounded-2xl font-black text-center w-full max-w-sm animate-bounce shadow-xl ${isCorrect ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'}`;
-            fb.classList.remove('hidden');
-            setTimeout(() => fb.classList.add('hidden'), 2000);
+            fb.classList.remove('hidden'); setTimeout(() => fb.classList.add('hidden'), 2000);
         }
 
         function showError(msg) {
-            const box = document.getElementById('error-box');
-            box.innerText = msg; box.classList.remove('hidden');
-            setTimeout(() => box.classList.add('hidden'), 3000);
+            const box = document.getElementById('error-box'); box.innerText = msg; box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 5000);
         }
 
-        // Init
         window.onload = () => {
             const markers = document.getElementById('clock-markers');
             for(let i=0; i<12; i++) {
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
                 line.setAttribute("x1", "50"); line.setAttribute("y1", "6"); line.setAttribute("x2", "50"); line.setAttribute("y2", "12");
-                line.setAttribute("transform", `rotate(${i*30} 50 50)`);
-                line.setAttribute("stroke", "#064e3b"); line.setAttribute("stroke-width", "1.5");
+                line.setAttribute("transform", `rotate(${i*30} 50 50)`); line.setAttribute("stroke", "#064e3b"); line.setAttribute("stroke-width", "1.5");
                 markers.appendChild(line);
             }
             document.getElementById('hour-slider').oninput = updateClock;
             document.getElementById('min-slider').oninput = updateClock;
-            updateClock();
-            renderVocab();
-            renderTimeline();
-            renderPatterns();
-            loadQuiz();
+            updateClock(); renderVocab(); renderTimeline(); renderPatterns(); loadQuiz();
         };
     </script>
 </body>
